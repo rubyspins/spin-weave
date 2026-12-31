@@ -10,8 +10,9 @@ module SpinWeave
   # Herbst writes `data: { a: value }` with a lambda that calls itself, assigned inside the
   # expression that calls it: `(expand = ->(…) { … }).call(…)`. Spinel runs that wrong and says
   # nothing, but runs `expand = ->(…) { … }; expand.call(…)` right.
-  EXPAND = "(_herbst_expand = ->"
   EXPAND_CALL = /\(_herbst_expand = (->\(name, value\) \{ .+? : (?:value \? \[\[name, value\]\] : \[\]|\[\[name, value\]\]) \})\)\.call\(/
+  # The lambda in parentheses, not followed by a statement of its own that calls it.
+  UNKNOWN_EXPAND = /\(_herbst_expand = ->(?!.+?\}; _herbst_expand\.call\()/
 
   # The ERB of a template. path names its language (.haml or .slim) and appears in errors.
   def self.to_erb(source, path)
@@ -36,7 +37,7 @@ module SpinWeave
 
   def self.in_two_statements(erb, path)
     rewritten = erb.gsub(EXPAND_CALL) { "_herbst_expand = #{Regexp.last_match(1)}; _herbst_expand.call(" }
-    raise Error, "#{path}: spin-weave does not know this Herbst version's code for a data or aria hash" if rewritten.include?(EXPAND)
+    raise Error, "#{path}: spin-weave does not know this Herbst version's code for a data or aria hash" if rewritten.match?(UNKNOWN_EXPAND)
 
     rewritten
   end
