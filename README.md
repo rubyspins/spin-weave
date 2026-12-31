@@ -33,7 +33,7 @@ li
 and in Slim `==`, to call another view: a single `=` escapes its HTML.
 
 The gem works only at build time. `views.rb` is plain Ruby, so neither the app nor its native binary needs spin-weave.
-It needs Road 0.19 or later.
+It needs Road 0.20 or later.
 
 ## What it refuses
 
