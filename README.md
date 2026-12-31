@@ -33,19 +33,21 @@ li
 and in Slim `==`, to call another view: a single `=` escapes its HTML.
 
 The gem works only at build time. `views.rb` is plain Ruby, so neither the app nor its native binary needs spin-weave.
-It needs Road 0.19 or later.
+It needs Road 0.20 or later.
 
 ## What it refuses
 
 A template that would not come out exactly the same stops with its file and line:
 
-- Haml attributes from a variable hash (`%p{**attrs}`) and object references (`%p[post]`). Slim's `*attrs` works.
+- A `data` or `aria` hash with a splat in Slim (`p data={**attrs}`). A splat of attributes (`p *attrs`, `%p{**attrs}`) works.
 - Filters that need another gem, such as `:markdown`.
 
 ## How it works
 
-[Herbst](https://github.com/marcoroth/herbst), by Marco Roth, writes Haml and Slim as ERB. spin-weave turns its warnings
-into errors and changes one expression that Spinel runs wrong. `SpinWeave.to_erb(source, "row.slim")` returns the ERB.
+[Herbst](https://github.com/marcoroth/herbst), by Marco Roth, writes Haml and Slim as ERB. Its code is part of this gem,
+in `lib/spin_weave/herbst`, with changes its author has not released yet; it comes from
+[our fork](https://github.com/shogi-dojo/herbst/tree/spin). spin-weave turns Herbst's warnings into errors.
+`SpinWeave.to_erb(source, "row.slim")` returns the ERB.
 
 ## Develop
 

@@ -15,11 +15,11 @@ Gem::Specification.new do |spec|
     "rubygems_mfa_required" => "true"
   }
   spec.required_ruby_version = ">= 3.4"
-  spec.files = Dir.glob("lib/**/*.rb", base: __dir__).sort + %w[CHANGELOG.md LICENSE README.md]
+  spec.files = Dir.glob("lib/**/*.{rb,txt}", base: __dir__).sort + %w[CHANGELOG.md LICENSE README.md]
   spec.require_paths = ["lib"]
 
-  # Haml 7.5.1 reads nested hashes wrong with Prism 2. Herbst is new, and lib/spin_weave.rb rewrites a piece of its output.
+  # Haml 7.5.1 reads nested hashes wrong with Prism 2. Herbst builds Herb's syntax tree, which changes between versions.
   spec.add_dependency "haml", "~> 7.5", ">= 7.5.2"
-  spec.add_dependency "herbst", "~> 0.2.0"
+  spec.add_dependency "herb", "~> 0.12.0"
   spec.add_dependency "slim", "~> 5.2"
 end
