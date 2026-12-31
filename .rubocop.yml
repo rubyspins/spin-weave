@@ -1,0 +1,4 @@
+inherit_gem:
+  spin-lint: config/rubocop.yml
+inherit_mode:
+  merge: [Exclude]
