@@ -44,10 +44,10 @@ A template that would not come out exactly the same stops with its file and line
 
 ## How it works
 
-[Herbst](https://github.com/marcoroth/herbst), by Marco Roth, writes Haml and Slim as ERB. Development uses
-[our fork](https://github.com/shogi-dojo/herbst/tree/spin), which adds its open pull requests. spin-weave turns Herbst's
-warnings into errors and changes one expression that Spinel runs wrong. `SpinWeave.to_erb(source, "row.slim")` returns
-the ERB.
+[Herbst](https://github.com/marcoroth/herbst), by Marco Roth, writes Haml and Slim as ERB. Its code is part of this gem,
+in `lib/spin_weave/herbst`, with changes its author has not released yet; it comes from
+[our fork](https://github.com/shogi-dojo/herbst/tree/spin). spin-weave turns Herbst's warnings into errors.
+`SpinWeave.to_erb(source, "row.slim")` returns the ERB.
 
 ## Develop
 

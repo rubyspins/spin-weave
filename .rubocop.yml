@@ -2,3 +2,7 @@ inherit_gem:
   spin-lint: config/rubocop.yml
 inherit_mode:
   merge: [Exclude]
+
+AllCops:
+  Exclude:
+    - lib/spin_weave/herbst/**/* # Marco Roth's code, kept as it is

@@ -45,13 +45,6 @@ class SpinWeaveTest < Minitest::Test
     ["p data=v", "p aria=v", "p data==v"].each { |source| assert_two_statements SpinWeave.to_erb(source, "a.slim") }
   end
 
-  # Herbst may come to write the two statements itself, in parentheses or not.
-  def test_knows_the_lambda_it_can_leave_alone
-    lambda = "_herbst_expand = ->(name) { name }"
-    assert_match SpinWeave::UNKNOWN_EXPAND, "<%== (#{lambda}).call(v) %>"
-    refute_match SpinWeave::UNKNOWN_EXPAND, "<%== (#{lambda}; _herbst_expand.call(v)) %>"
-  end
-
   def test_refuses_what_is_not_exact
     assert_refused("a/b.slim: not exact without Rails (", "b\np data={**h}", "a/b.slim")
     assert_refused("a.haml: line 1: the `:markdown` filter is not supported", ":markdown\n  # Hi", "a.haml")
@@ -97,7 +90,7 @@ class SpinWeaveTest < Minitest::Test
 
   def assert_two_statements(erb)
     assert_includes erb, "; _herbst_expand.call("
-    refute_match SpinWeave::UNKNOWN_EXPAND, erb
+    refute_includes erb, "}).call("
   end
 
   def assert_refused(message, source, path)
