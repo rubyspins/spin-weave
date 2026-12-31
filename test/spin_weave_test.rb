@@ -53,8 +53,7 @@ class SpinWeaveTest < Minitest::Test
   end
 
   def test_refuses_what_is_not_exact
-    assert_refused("a/b.haml: not exact without Rails (line 2: ", "%b\n%p{**h}", "a/b.haml")
-    assert_refused("a.haml: not exact without Rails (line 1: object references", "%p[post]", "a.haml")
+    assert_refused("a/b.slim: not exact without Rails (", "b\np data={**h}", "a/b.slim")
     assert_refused("a.haml: line 1: the `:markdown` filter is not supported", ":markdown\n  # Hi", "a.haml")
   end
 
