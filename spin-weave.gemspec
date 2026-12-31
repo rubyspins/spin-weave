@@ -15,7 +15,7 @@ Gem::Specification.new do |spec|
     "rubygems_mfa_required" => "true"
   }
   spec.required_ruby_version = ">= 3.4"
-  spec.files = Dir.glob("lib/**/*.{rb,txt}", base: __dir__).sort + %w[CHANGELOG.md LICENSE README.md]
+  spec.files = Dir.glob("lib/**/*.rb", base: __dir__).sort + %w[CHANGELOG.md LICENSE LICENSE-herbst README.md]
   spec.require_paths = ["lib"]
 
   # Haml 7.5.1 reads nested hashes wrong with Prism 2. Herbst builds Herb's syntax tree, which changes between versions.
