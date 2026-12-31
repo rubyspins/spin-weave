@@ -1,0 +1,37 @@
+#!/usr/bin/env ruby
+# Renders test/samples.rb on CRuby and as a native binary, through Road's views compiler, and
+# compares every page.
+#
+#   SPINEL_ROOT=/path/to/spinel bundle exec bin/native-check    # or spinel on PATH
+Encoding.default_external = Encoding::UTF_8
+require "fileutils"
+require "open3"
+require "rbconfig"
+require "road/template"
+require_relative "../lib/spin-weave"
+require_relative "../test/samples"
+
+spinel = ENV["SPINEL_ROOT"] ? File.join(ENV["SPINEL_ROOT"], "bin/spinel") : "spinel"
+road = Gem.loaded_specs.fetch("spin-road").full_gem_path
+views = Samples::ALL.each_with_index.map do |(source, language, _), i|
+  Road::Template.method_source("view#{i}", "<%# locals: (v:) %>\n#{SpinWeave.to_erb(source, "a.#{language}")}")
+end
+calls = Samples::ALL.each_with_index.flat_map do |(source, _, values), i|
+  values.map { |value| "puts #{"#{source.inspect} with #{value.inspect}: ".inspect}, Views.view#{i}(v: #{value.inspect})" }
+end
+build = File.expand_path("../build", __dir__)
+FileUtils.mkdir_p(build)
+program = File.join(build, "samples.rb")
+File.write(program, "require \"road\"\nmodule Views\n#{views.join("\n\n")}\nend\n#{calls.join("\n")}\n")
+
+ruby, status = Open3.capture2e(RbConfig.ruby, "-I#{road}/lib", program)
+abort "CRuby failed:\n#{ruby}" unless status.success?
+log, status = Open3.capture2e(spinel, "--strict-require", "-I", "#{road}/lib", program, "-o", File.join(build, "samples"))
+abort "Spinel failed:\n#{log}" unless status.success?
+native, status = Open3.capture2e(File.join(build, "samples"))
+want = ruby.lines
+got = native.lines
+different = (0...[want.size, got.size].max).reject { |i| want[i] == got[i] }
+different.first(10).each { |i| puts "line #{i + 1}: CRuby #{want[i].inspect}, native #{got[i].inspect}" }
+abort "native output differs" unless different.empty? && status.success?
+puts "#{calls.size} pages are the same on CRuby and natively"
